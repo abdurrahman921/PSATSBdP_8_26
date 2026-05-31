@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASESMEN SUMATIF AKHIR TAHUN KELAS 8 SMPN 3 GUNUNG JATI</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#f1f3f6;}
+.header{
+background:#1a237e;color:white;padding:15px;
+display:flex;justify-content:space-between;
+}
+.container{display:flex;height:calc(100vh - 60px);}
+.sidebar{
+width:230px;background:white;padding:10px;
+overflow-y:auto;border-right:1px solid #ccc;
+}
+.sidebar button{
+width:45px;height:45px;margin:5px;
+border:none;background:#e0e0e0;cursor:pointer;font-weight:bold;
+}
+.sidebar button.answered{
+background:#1a237e;color:white;
+}
+.content{flex:1;padding:30px;}
+.option{margin:8px 0;}
+.hidden{display:none;}
+.timer{font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<div id="welcome" style="text-align:center;padding:60px;">
+<h1>ASESMEN SUMATIF AKHIR TAHUN</h1>
+<h2>ASAT KELAS 8 SBdP</h2>
+<h3>SMPN 3 GUNUNGJATI</h3>
+<input type="text" id="nama" placeholder="Masukkan Nama" style="padding:10px;width:250px;">
+<br><br>
+<input type="text" id="kelas" placeholder="Masukkan Kelas (Contoh: X-A)" style="padding:10px;width:250px;">
+<br><br>
+<input type="text" id="nomertes" placeholder="Masukkan Nomer Tes" style="padding:10px;width:250px;">
+<br><br>
+<button onclick="mulaiUjian()">Mulai Ujian</button>
+</div>
+
+<div id="exam" class="hidden">
+<div class="header">
+<div>ASAT KELAS 8</div>
+<div class="timer">Sisa Waktu: <span id="time">90:00</span></div>
+</div>
+
+<div class="container">
+<div class="sidebar" id="nomorSoal"></div>
+<div class="content">
+<h3 id="soalText"></h3>
+<div id="opsi"></div>
+<br>
+<button onclick="prev()">Sebelumnya</button>
+<button onclick="next()">Selanjutnya</button>
+<button onclick="selesai()">Selesai</button>
+</div>
+</div>
+</div>
+
+<div id="hasil" class="hidden" style="text-align:center;padding:60px;">
+<h2>UJIAN SELESAI</h2>
+<h3 id="nilai"></h3>
+<br>
+<button onclick="keluar()">KELUAR UJIAN</button>
+</div>
+
+<script>
+
+// ================== 50 SOAL ==================
+const soal = [
+{q:"1. Limbah yang berwujud keras, padat, tidak mudah berubah bentuk, dan tidak mudah terurai disebut...", o:["Limbah Lunak","Limbah Cair","Limbah Keras","Limbah Gas"], a:2},
+
+{q:"2. Contoh limbah keras organik yang berasal dari daerah pesisir adalah...", o:["Tempurung kelapa","Pecahan keramik","Potongan logam","Plastik"], a:0},
+
+{q:"3. Jenis limbah keras anorganik yang dapat didaur ulang adalah...", o:["Kulit durian","Pecahan kaca","Tulang sapi","Cangkang kerang"], a:1},
+
+{q:"4. Prinsip 3R dalam pengolahan limbah adalah...", o:["Reduce, Reuse, Recycle","Remove, Reuse, Recycle","Release, Reuse, Recycle","Repair, Reuse, Recycle"], a:0},
+
+{q:"5. Mengolah kembali limbah menjadi barang baru yang bermanfaat disebut...", o:["Reduce","Reuse","Recycle","Repair"], a:2},
+
+{q:"6. Bahan untuk menghaluskan permukaan kerajinan tempurung kelapa adalah...", o:["Kuas","Gergaji","Palu","Amplas"], a:3},
+
+{q:"7. Limbah keras organik umumnya berasal dari...", o:["Pabrik kimia","SDA daratan dan lautan","Sisa kabel listrik","Pecahan botol"], a:1},
+
+{q:"8. Berikut limbah anorganik keras dari daerah perkotaan adalah...", o:["Cangkang kerang","Sisik ikan","Botol plastik dan kaleng","Tulang sapi"], a:2},
+
+{q:"9. Limbah keras yang tidak bisa membusuk disebut...", o:["Organik","Anorganik","Alami","Hayati"], a:1},
+
+{q:"10. Contoh limbah keras dari pegunungan adalah...", o:["Cangkang kerang","Tulang hewan ternak","Pecahan kaca","Logam"], a:1},
+
+{q:"11. Kemasan produk berfungsi untuk...", o:["Menambah beban","Melindungi produk","Menurunkan harga","Menghabiskan ruang"], a:1},
+
+{q:"12. Limbah tulang ikan dapat dibuat menjadi...", o:["Kain","Gantungan kunci/hiasan","Pupuk cair","Kertas"], a:1},
+
+{q:"13. Limbah botol plastik termasuk kategori...", o:["Limbah keras organik","Limbah keras anorganik","Limbah lunak","Limbah gas"], a:1},
+
+{q:"14. Tujuan utama pengolahan limbah adalah...", o:["Mencari uang","Mengurangi pencemaran","Menambah sampah","Hobi"], a:1},
+
+{q:"15. Kerajinan dari potongan bambu termasuk limbah...", o:["Keras organik","Keras anorganik","Lunak","Cair"], a:0},
+
+{q:"16. Limbah kaleng termasuk anorganik karena...", o:["Bisa busuk","Berasal dari hewan","Terbuat dari logam industri","Mudah hancur"], a:2},
+
+{q:"17. Daerah pesisir banyak menghasilkan limbah...", o:["Botol","Cangkang kerang","Tulang sapi","Kabel"], a:1},
+
+{q:"18. Kerajinan mosaik keramik dipasang menggunakan...", o:["Lem kayu","Semen/Adhesif keramik","Double tape","Tali"], a:1},
+
+{q:"19. Limbah industri yang padat contohnya...", o:["Asap","Air sisa","Logam/Besi sisa","Minyak"], a:2},
+
+{q:"20. Sisik ikan besar yang keras bisa dibuat...", o:["Anting/Bros","Kain tenun","Sepatu safety","Tas plastik"], a:0},
+
+{q:"21. Limbah keras anorganik dari pertambangan adalah...", o:["Kayu","Sisa logam/besi","Daun","Tulang"], a:1},
+
+{q:"22. Proses pengeringan limbah organik biasanya dilakukan dengan...", o:["Sinar matahari","Oven suhu tinggi","Direndam air","Ditanam"], a:0},
+
+{q:"23. Kaca pecah termasuk limbah keras...", o:["Alami","Organik","Anorganik","Cair"], a:2},
+
+{q:"24. Kerajinan harus memiliki nilai guna, disebut...", o:["Estetika","Utiliti/Fungsional","Ekonomi","Kreativitas"], a:1},
+
+{q:"25. Menggunakan botol bekas untuk tempat pensil adalah...", o:["Recycle","Reuse","Reduce","Replace"], a:1},
+
+{q:"26. Nilai estetika dalam kerajinan berarti...", o:["Keindahan","Kekuatan","Harga","Ukuran"], a:0},
+
+{q:"27. Poster adalah karya seni yang berfungsi untuk ....", o:["menghibur tanpa tujuan","menyampaikan informasi atau ajakan","menghitung angka","menyimpan data"], a:1},
+
+{q:"28. Tujuan utama pembuatan poster adalah ....", o:["memperindah ruangan","menyampaikan pesan kepada masyarakat","menggambar objek","membuat kerajinan"], a:1},
+
+{q:"29. Bahasa yang digunakan dalam poster sebaiknya ....", o:["panjang dan rumit","singkat, padat, dan jelas","menggunakan istilah asing","berupa paragraf panjang"], a:1},
+
+{q:"30. Salah satu ciri poster yang baik adalah ....", o:["sulit dipahami","menggunakan banyak tulisan","mudah dibaca dan menarik","tanpa gambar"], a:2},
+
+{q:"31. Poster yang berisi ajakan menjaga kebersihan lingkungan termasuk jenis poster ....", o:["niaga","pendidikan","layanan masyarakat","kegiatan"], a:2},
+
+{q:"32. Unsur utama dalam poster adalah ....", o:["gambar dan teks","angka dan tabel","video dan audio","peta dan grafik"], a:0},
+
+{q:"33. Kalimat yang tepat digunakan dalam poster adalah ....", o:["Buanglah sampah pada tempatnya!","Pada suatu hari terdapat banyak sampah di jalan raya.","Sampah merupakan hasil aktivitas manusia yang beragam jenisnya.","Kebersihan lingkungan memiliki banyak manfaat bagi kehidupan manusia."], a:0},
+
+{q:"34. Poster yang digunakan untuk menawarkan barang atau jasa disebut poster ....", o:["niaga","pendidikan","kegiatan","layanan masyarakat"], a:0},
+
+{q:"35. Warna pada poster sebaiknya ....", o:["gelap semua","tidak mencolok","menarik perhatian pembaca","sama dengan warna kertas"], a:2},
+
+{q:"36. Gambar pada poster berfungsi untuk ....", o:["menghias semata","memperjelas pesan","mengurangi tulisan","menggantikan judul"], a:1},
+
+{q:"37. Poster yang berisi informasi suatu acara termasuk poster ....", o:["kegiatan","niaga","layanan masyarakat","komersial"], a:0},
+
+{q:"38. Kalimat ajakan dalam poster disebut ....", o:["narasi","slogan","paragraf","laporan"], a:1},
+
+{q:"39. Slogan yang tepat untuk poster kebersihan adalah ....", o:["Belajar adalah kewajiban","Ayo Hidup Sehat","Buang Sampah pada Tempatnya","Hemat Pangkal Kaya"], a:2},
+
+{q:"40. Poster biasanya ditempatkan di ....", o:["tempat yang mudah dilihat","dalam lemari","di bawah meja","tempat tersembunyi"], a:0},
+
+{q:"41. Salah satu langkah membuat poster adalah ....", o:["menentukan tema","membuat laporan","menghitung biaya","mencetak buku"], a:0},
+
+{q:"42. Tema poster yang mengajak siswa rajin belajar termasuk bidang ....", o:["pendidikan","olahraga","niaga","kesehatan"], a:0},
+
+{q:"43. Poster layanan masyarakat bertujuan untuk ....", o:["mencari keuntungan","memberikan informasi dan ajakan sosial","menjual produk","mengiklankan toko"], a:1},
+
+{q:"44. Judul poster sebaiknya dibuat ....", o:["kecil dan tersembunyi","besar dan menarik","panjang sekali","berwarna sama dengan latar belakang"], a:1},
+
+{q:"45. Poster yang efektif harus memiliki ....", o:["pesan yang jelas","tulisan sangat banyak","warna yang sama","gambar yang rumit"], a:0},
+
+{q:"46. Berikut yang termasuk tema poster kesehatan adalah ....", o:["Ayo Menanam Pohon","Cuci Tangan Sebelum Makan","Gunakan Produk Kami","Festival Seni Sekolah"], a:1},
+
+{q:"47. Media yang sering digunakan untuk membuat poster adalah ....", o:["kertas atau media digital","batu","kayu bakar","besi"], a:0},
+
+{q:"48. Poster yang baik mampu ....", o:["menarik perhatian pembaca","membingungkan pembaca","memenuhi halaman dengan tulisan","menghilangkan pesan"], a:0},
+
+{q:"49. Tulisan pada poster harus menggunakan huruf yang ....", o:["kecil","sulit dibaca","jelas dan mudah dibaca","berhimpitan"], a:2},
+
+{q:"50. Salah satu manfaat poster adalah ....", o:["menyampaikan informasi dengan cepat","menggantikan buku pelajaran","mengurangi komunikasi","menyimpan data"], a:0}
+
+];
+
+
+let index=0;
+let jawaban=[];
+let waktu=90*60;
+let timer;
+let jumlahPelanggaran = 0; // Variabel baru untuk menghitung pindah tab
+
+function mulaiUjian(){
+if(document.getElementById("nama").value==""){alert("Nama wajib diisi!");return;}
+document.getElementById("welcome").classList.add("hidden");
+document.getElementById("exam").classList.remove("hidden");
+buatNomor();
+tampilSoal();
+mulaiTimer();
+}
+
+function buatNomor(){
+let html="";
+soal.forEach((s,i)=>{
+html+=`<button onclick="lompat(${i})" id="btn${i}">${i+1}</button>`;
+});
+document.getElementById("nomorSoal").innerHTML=html;
+}
+
+function tampilSoal(){
+document.querySelectorAll(".sidebar button")
+.forEach(btn=>{
+btn.style.background="#e0e0e0";
+});
+
+document.getElementById("btn"+index)
+.style.background="orange";
+document.getElementById("soalText").innerText=soal[index].q;
+let html="";
+soal[index].o.forEach((opsi,i)=>{
+html+=`<div class="option">
+<input type="radio" name="jawab" value="${i}"
+${jawaban[index]==i?"checked":""}
+onchange="simpan(${i})"> ${opsi}
+</div>`;
+});
+document.getElementById("opsi").innerHTML=html;
+}
+
+function simpan(val){
+jawaban[index]=val;
+document.getElementById("btn"+index).classList.add("answered");
+}
+
+function next(){if(index<soal.length-1){index++;tampilSoal();}}
+function prev(){if(index>0){index--;tampilSoal();}}
+function lompat(i){index=i;tampilSoal();}
+
+function mulaiTimer(){
+
+timer=setInterval(()=>{
+
+waktu--;
+
+let m = Math.floor(waktu / 60);
+let d = waktu % 60;
+
+document.getElementById("time").innerText =
+m + ":" + (d < 10 ? "0" + d : d);
+
+if(waktu <= 0){
+
+clearInterval(timer);
+
+alert("Waktu ujian habis!");
+
+selesai();
+
+}
+
+},1000);
+
+}
+function selesai(){
+clearInterval(timer);
+
+// HITUNG JAWABAN BENAR
+let skorBenar = 0;
+
+soal.forEach((s, i) => {
+
+if(jawaban[i] == s.a){
+skorBenar++;
+}
+
+});
+
+// SKOR 0-100
+let skorAwal =
+Math.round((skorBenar / soal.length) * 100);
+
+// KURANGI PELANGGARAN
+let skorAkhir =
+skorAwal - (jumlahPelanggaran * 3);
+
+if(skorAkhir < 0){
+skorAkhir = 0;
+}
+
+// DATA PESERTA
+let namaPeserta =
+document.getElementById("nama").value;
+
+let kelasPeserta =
+document.getElementById("kelas").value;
+
+// TAMPILKAN HASIL
+document.getElementById("exam")
+.classList.add("hidden");
+
+document.getElementById("hasil")
+.classList.remove("hidden");
+
+let totalPengurangan = jumlahPelanggaran * 3;
+
+let pesanHasil = `
+Nama : ${namaPeserta}<br>
+Kelas : ${kelasPeserta}<br><br>
+
+Benar : ${skorBenar} dari ${soal.length}<br>
+
+Pelanggaran : ${jumlahPelanggaran}<br>
+Pengurangan Nilai : ${totalPengurangan}<br><br>
+
+Nilai Sebelum Pengurangan : <b>${skorAwal}</b><br>
+Nilai Sesudah Pengurangan : <b>${skorAkhir}</b>
+`;
+
+document.getElementById("nilai")
+.innerHTML = pesanHasil;
+
+// KIRIM DATA
+kirimKeGoogleSheets(
+namaPeserta,
+kelasPeserta,
+skorAwal,
+jumlahPelanggaran,
+skorAkhir
+);
+
+}
+
+function kirimKeGoogleSheets(
+nama,
+kelas,
+skorAwal,
+pelanggaran,
+skorAkhir
+) {
+    // Tambahkan parameter kelas
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbyTnlswrdUNB_Ru-WYEBKuduZqYAOSYBnCsmIz4PvoOa6HwLhmRJpXVnguTeba-TQAB/exec';
+    
+    const formData = new FormData();
+
+formData.append('nama', nama);
+formData.append('kelas', kelas);
+
+formData.append('nilai_awal', skorAwal);
+
+formData.append('pelanggaran', pelanggaran);
+
+formData.append('pengurangan', pelanggaran * 3);
+
+formData.append('nilai_akhir', skorAkhir);
+
+    fetch(scriptURL, { 
+        method: 'POST', 
+        body: formData,
+        mode: 'no-cors' // Menghindari masalah CORS di browser tertentu
+    })
+    .then(() => {
+        console.log("Data terkirim ke Spreadsheet!");
+    })
+    .catch(error => {
+        console.error('Gagal mengirim!', error);
+        alert("Koneksi bermasalah, skor mungkin tidak tersimpan.");
+    });
+}
+
+function keluar(){
+document.body.innerHTML="<h2 style='text-align:center;margin-top:100px;'>Anda telah keluar dari ujian.</h2>";
+}
+
+// Deteksi jika user pindah tab atau minimize browser
+let waktuKeluar = null;
+
+document.addEventListener("visibilitychange", function () {
+
+    if (document.hidden) {
+
+        waktuKeluar = Date.now();
+
+    } else {
+
+        if (waktuKeluar) {
+
+            let durasi = (Date.now() - waktuKeluar) / 1000;
+
+            // Jika kembali kurang dari 8 detik,
+            // dianggap layar mati/terkunci
+            if (durasi > 8) {
+
+                jumlahPelanggaran++;
+
+                alert(
+                    "WARNING: Anda terdeteksi meninggalkan halaman ujian.\n" +
+                    "Nilai dikurangi 3 poin.\n" +
+                    "Pelanggaran: " + jumlahPelanggaran
+                );
+            }
+
+            waktuKeluar = null;
+        }
+    }
+});
+
+</script>
+</body>
+</html>
